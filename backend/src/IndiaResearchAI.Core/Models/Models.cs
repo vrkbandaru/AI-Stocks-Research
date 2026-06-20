@@ -54,6 +54,18 @@ namespace IndiaResearchAI.Core.Models
         public bool    AboveSma200       { get; set; }
         public bool    MacdBullish       { get; set; }
         public DateTime AsOf             { get; set; }
+
+        // ── Breakout-scanner fields ──────────────────────────────────────────
+        /// <summary>Latest close, used to test against Support/Resistance for breakout detection.</summary>
+        public decimal LastClose         { get; set; }
+        /// <summary>Most recent day's traded volume (shares), used vs AverageVolume20d for confirmation.</summary>
+        public long    LastVolume        { get; set; }
+        /// <summary>Highest close over the prior 52 weeks (or available history if shorter).</summary>
+        public decimal High52Week        { get; set; }
+        /// <summary>Lowest close over the prior 52 weeks (or available history if shorter).</summary>
+        public decimal Low52Week         { get; set; }
+        /// <summary>1-day price change %, used to gauge breakout strength.</summary>
+        public decimal DayChangePercent  { get; set; }
     }
 
     public class NewsItem
@@ -184,5 +196,59 @@ namespace IndiaResearchAI.Core.Models
         public string? Isin       { get; set; }                  // "INE088F01024" if known
         public string  Exchange   { get; set; } = string.Empty; // "NSI" / "BSE" (Yahoo's codes)
         public string  QuoteType  { get; set; } = string.Empty; // "EQUITY"
+    }
+
+    /// <summary>Which side of a breakout was detected.</summary>
+    public enum BreakoutDirection
+    {
+        /// <summary>Bullish breakout — price clears resistance with volume. Long setup.</summary>
+        BullishBreakout,
+        /// <summary>Bearish breakdown — price breaks below support with volume. Short / exit setup.</summary>
+        BearishBreakdown
+    }
+
+    /// <summary>
+    /// One screened stock that triggered a technical breakout or breakdown signal.
+    /// Purely a technical pattern match — not a fundamental recommendation, and not
+    /// a guarantee of future performance. Always shown alongside its confirming evidence
+    /// so the strength of the signal is visible, not just a bare Buy/Sell label.
+    /// </summary>
+    public class BreakoutCandidate
+    {
+        public string            Ticker             { get; set; } = string.Empty;
+        public string            Name               { get; set; } = string.Empty;
+        public string            Sector             { get; set; } = string.Empty;
+        public BreakoutDirection Direction          { get; set; }
+        public decimal           CurrentPrice       { get; set; }
+        public decimal           DayChangePercent   { get; set; }
+        public decimal           TriggerLevel       { get; set; }  // the support/resistance level that was breached
+        public decimal           BreakoutPercent    { get; set; }  // % beyond the trigger level
+        public decimal           VolumeRatio        { get; set; }  // last volume ÷ 20-day average volume
+        public int               SignalScore        { get; set; }  // 0-100 composite strength of this specific signal
+        public decimal           Rsi                { get; set; }
+        public bool              MacdConfirms       { get; set; }  // MACD direction agrees with the breakout direction
+        public bool              TrendConfirms      { get; set; }  // price vs SMA50/SMA200 agrees with the breakout direction
+        public List<string>      Evidence           { get; set; } = new(); // human-readable confirming/contradicting factors
+        public decimal           SuggestedStopLoss  { get; set; }
+        public decimal           SuggestedTarget    { get; set; }  // simple measured-move projection, not a guarantee
+        public DateTime          ScannedAt          { get; set; }
+    }
+
+    public class BreakoutScanRequest
+    {
+        /// <summary>Tickers to scan. If empty, scans the default universe.</summary>
+        public List<string>? Tickers { get; set; }
+        /// <summary>Minimum composite SignalScore (0-100) to include in results. Default 60.</summary>
+        public int MinSignalScore { get; set; } = 60;
+    }
+
+    public class BreakoutScanResult
+    {
+        public List<BreakoutCandidate> BullishBreakouts  { get; set; } = new();
+        public List<BreakoutCandidate> BearishBreakdowns { get; set; } = new();
+        public int                     StocksScanned     { get; set; }
+        public int                     StocksFailed      { get; set; }
+        public DateTime                ScannedAt         { get; set; }
+        public TimeSpan                Duration          { get; set; }
     }
 }

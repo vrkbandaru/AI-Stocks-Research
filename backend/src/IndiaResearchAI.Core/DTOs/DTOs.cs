@@ -105,5 +105,39 @@ namespace IndiaResearchAI.Core.DTOs
         string  QuoteType
     );
 
+    public record BreakoutScanApiRequest(
+        List<string>? Tickers,
+        int MinSignalScore = 60
+    );
+
+    public record BreakoutCandidateDto(
+        string  Ticker,
+        string  Name,
+        string  Sector,
+        string  Direction,          // "BullishBreakout" | "BearishBreakdown"
+        decimal CurrentPrice,
+        decimal DayChangePercent,
+        decimal TriggerLevel,
+        decimal BreakoutPercent,
+        decimal VolumeRatio,
+        int     SignalScore,
+        decimal Rsi,
+        bool    MacdConfirms,
+        bool    TrendConfirms,
+        List<string> Evidence,
+        decimal SuggestedStopLoss,
+        decimal SuggestedTarget,
+        DateTime ScannedAt
+    );
+
+    public record BreakoutScanResultDto(
+        List<BreakoutCandidateDto> BullishBreakouts,
+        List<BreakoutCandidateDto> BearishBreakdowns,
+        int      StocksScanned,
+        int      StocksFailed,
+        DateTime ScannedAt,
+        double   DurationSeconds
+    );
+
     public record ApiResponse<T>(bool Success, T? Data, string? Error = null);
 }

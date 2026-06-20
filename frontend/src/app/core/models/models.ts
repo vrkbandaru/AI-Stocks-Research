@@ -120,3 +120,40 @@ export interface AiModelsResponse {
   activeModelId?: string | null;
 }
 
+export type BreakoutDirection = 'BullishBreakout' | 'BearishBreakdown';
+
+/**
+ * One screened stock that triggered a technical breakout or breakdown signal.
+ * This is a technical pattern match only — not a guarantee of future
+ * performance. Always shown with its confirming/contradicting evidence
+ * and a suggested stop-loss for risk management.
+ */
+export interface BreakoutCandidate {
+  ticker: string;
+  name: string;
+  sector: string;
+  direction: BreakoutDirection;
+  currentPrice: number;
+  dayChangePercent: number;
+  triggerLevel: number;
+  breakoutPercent: number;
+  volumeRatio: number;
+  signalScore: number;
+  rsi: number;
+  macdConfirms: boolean;
+  trendConfirms: boolean;
+  evidence: string[];
+  suggestedStopLoss: number;
+  suggestedTarget: number;
+  scannedAt: string;
+}
+
+export interface BreakoutScanResult {
+  bullishBreakouts: BreakoutCandidate[];
+  bearishBreakdowns: BreakoutCandidate[];
+  stocksScanned: number;
+  stocksFailed: number;
+  scannedAt: string;
+  durationSeconds: number;
+}
+

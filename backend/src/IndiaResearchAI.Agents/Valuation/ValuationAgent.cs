@@ -94,16 +94,29 @@ namespace IndiaResearchAI.Agents.Valuation
         private static int ComputeScore(FinancialData f, decimal discountToDcf)
         {
             int score = 50;
-            if      (discountToDcf > 20m)  score += 20;
-            else if (discountToDcf > 10m)  score += 12;
-            else if (discountToDcf > 0m)   score += 5;
-            else if (discountToDcf < -20m) score -= 20;
-            else if (discountToDcf < 0m)   score -= 8;
 
-            if      (f.Pe > 0 && f.Pe < 15)  score += 12;
-            else if (f.Pe > 0 && f.Pe < 25)  score += 6;
-            else if (f.Pe > 0 && f.Pe < 40)  score += 0;
-            else if (f.Pe > 40)               score -= 8;
+            // DCF discount/premium — finer-grained bands than before.
+            // A simple Gordon-growth DCF systematically undervalues quality growth
+            // compounders (common for IT/Infra), so small premiums (0% to -15%)
+            // are treated as a mild, not severe, negative.
+            if      (discountToDcf > 25m)  score += 22;
+            else if (discountToDcf > 15m)  score += 15;
+            else if (discountToDcf > 5m)   score += 9;
+            else if (discountToDcf > -5m)  score += 3;   // roughly fairly valued
+            else if (discountToDcf > -15m) score -= 4;   // modest premium — common, not alarming
+            else if (discountToDcf > -30m) score -= 10;
+            else                            score -= 16;
+
+            // P/E — smoother gradient instead of a flat zero-bonus 25-40x band,
+            // which previously made most quality large-caps score exactly 50 here.
+            if      (f.Pe <= 0)            score += 0;   // unavailable, no signal either way
+            else if (f.Pe < 15m)            score += 14;
+            else if (f.Pe < 22m)            score += 9;
+            else if (f.Pe < 30m)            score += 4;
+            else if (f.Pe < 40m)            score -= 2;
+            else if (f.Pe < 60m)            score -= 9;
+            else                             score -= 15;
+
             return Clamp(score);
         }
     }

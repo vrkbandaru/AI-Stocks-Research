@@ -27,5 +27,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/diagnostics/diagnostics.component')
       .then(m => m.DiagnosticsComponent)
   },
+  {
+    path: 'breakouts',
+    loadComponent: () => import('./features/breakouts/breakouts.component')
+      .then(m => m.BreakoutsComponent)
+  },
   { path: '**', redirectTo: 'research' }
 ];

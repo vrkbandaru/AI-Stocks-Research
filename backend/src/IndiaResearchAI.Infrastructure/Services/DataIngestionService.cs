@@ -37,6 +37,8 @@ namespace IndiaResearchAI.Infrastructure.Services
             new() { PropertyNameCaseInsensitive = true };
 
         // Default universe — any ticker can be analyzed, this is just the watchlist default
+        // Curated, small watchlist — kept tight so the sidebar / Research page
+        // loads quickly (it fetches live prices for every entry on each load).
         private static readonly List<string> DefaultUniverse = new()
         {
             "HAL","BEL","AVANTEL","WAAREE","IRFC","DIXON",
@@ -44,6 +46,31 @@ namespace IndiaResearchAI.Infrastructure.Services
             "ADANIGREEN","TATAPOWER","SUZLON","NHPC",
             "MAZAGON","COCHINSHIP","GRSE","MIDHANI","DRDO"
         };
+
+        // Broader universe used ONLY by the on-demand breakout scanner. Covers
+        // Nifty 50 constituents plus a spread of liquid mid-caps across sectors.
+        // This is NOT literally every NSE/BSE listing — there is no free,
+        // rate-limit-friendly way to scan thousands of stocks live — but it's
+        // wide enough to surface genuine cross-sector breakout/breakdown setups.
+        // Scanning is explicitly triggered by the user (not loaded automatically),
+        // so the larger size and longer fetch time is an acceptable trade-off here.
+        private static readonly List<string> ScanUniverse = DefaultUniverse.Concat(new[]
+        {
+            "ITC","HINDUNILVR","SBIN","KOTAKBANK","AXISBANK","BAJFINANCE",
+            "BHARTIARTL","LT","MARUTI","M&M","SUNPHARMA","CIPLA","DRREDDY",
+            "ASIANPAINT","TITAN","ULTRACEMCO","GRASIM","JSWSTEEL","TATASTEEL",
+            "HINDALCO","COALINDIA","ONGC","NTPC","POWERGRID","ADANIPORTS",
+            "ADANIENT","WIPRO","HCLTECH","TECHM","LTIM","BAJAJFINSV",
+            "INDUSINDBK","BANKBARODA","PNB","CANBK","IDFCFIRSTB",
+            "ZOMATO","NYKAA","PAYTM","IRCTC","RVNL","BEML","BHEL",
+            "PFC","RECLTD","INDIGO","TRENT","DMART","PIDILITIND",
+            "GODREJCP","DABUR","BRITANNIA","TATACONSUM","HEROMOTOCO",
+            "BAJAJ-AUTO","EICHERMOT","TVSMOTOR","ASHOKLEY",
+            "VEDL","JINDALSTEL","SAIL","NMDC","NATIONALUM",
+            "LUPIN","AUROPHARMA","DIVISLAB","BIOCON","ALKEM",
+            "PERSISTENT","COFORGE","MPHASIS","LTTS",
+            "CHOLAFIN","SBICARD","MUTHOOTFIN","PEL"
+        }).Distinct().ToList();
 
         public DataIngestionService(
             IHttpClientFactory            httpFactory,
@@ -128,6 +155,9 @@ namespace IndiaResearchAI.Infrastructure.Services
 
         public Task<List<string>> GetUniverseAsync(CancellationToken ct = default) =>
             Task.FromResult(DefaultUniverse);
+
+        public Task<List<string>> GetScanUniverseAsync(CancellationToken ct = default) =>
+            Task.FromResult(ScanUniverse);
 
         public async Task<Stock?> GetStockAsync(string ticker, CancellationToken ct = default)
         {
@@ -522,6 +552,10 @@ namespace IndiaResearchAI.Infrastructure.Services
                                : 0m;
 
                 var last20 = closes.TakeLast(20).ToList();
+                var hist52w = closes.Count >= 252 ? closes.TakeLast(252) : closes;
+
+                decimal prevClose = closes.Count >= 2 ? closes[^2] : cur;
+                decimal dayChange = prevClose > 0 ? (cur - prevClose) / prevClose * 100m : 0m;
 
                 return new TechnicalData
                 {
@@ -537,7 +571,12 @@ namespace IndiaResearchAI.Infrastructure.Services
                     AboveSma50       = cur > sma50,
                     AboveSma200      = cur > sma200,
                     MacdBullish      = macd.macd > macd.signal,
-                    AsOf             = DateTime.UtcNow
+                    AsOf             = DateTime.UtcNow,
+                    LastClose        = Math.Round(cur, 2),
+                    LastVolume       = volumes.LastOrDefault(),
+                    High52Week       = Math.Round(hist52w.Max(), 2),
+                    Low52Week        = Math.Round(hist52w.Min(), 2),
+                    DayChangePercent = Math.Round(dayChange, 2)
                 };
             }
             catch (Exception ex)

@@ -110,8 +110,15 @@ namespace IndiaResearchAI.Agents.Portfolio
         {
             decimal weighted = scoring.ComputeWeighted();
 
-            var rec = weighted >= 65 ? Recommendation.Buy
-                    : weighted >= 45 ? Recommendation.Hold
+            // Thresholds calibrated against realistic agent score distributions.
+            // Agents commonly cluster in the high-50s/low-60s for fundamentally sound,
+            // fairly-valued, "boring but solid" companies (the majority case for large
+            // IT/Infra names). A 65 Buy-threshold with a 45-65 Hold band was swallowing
+            // almost everything into Hold. Narrowing Hold and lowering the Buy bar lets
+            // good-but-unexciting names surface as Buy, while still reserving Sell for
+            // genuinely weak combined evidence.
+            var rec = weighted >= 58 ? Recommendation.Buy
+                    : weighted >= 42 ? Recommendation.Hold
                     :                  Recommendation.Sell;
 
             decimal confidence = Math.Min(95m, Math.Max(40m, weighted + new Random().Next(-4, 4)));

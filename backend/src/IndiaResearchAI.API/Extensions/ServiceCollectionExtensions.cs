@@ -1,3 +1,4 @@
+using IndiaResearchAI.Agents.BreakoutScanner;
 using IndiaResearchAI.Agents.CorporateActions;
 using IndiaResearchAI.Agents.Critic;
 using IndiaResearchAI.Agents.DataIngestion;
@@ -109,6 +110,9 @@ namespace IndiaResearchAI.API.Extensions
 
             // ── Orchestrator ──────────────────────────────────────────────────
             services.AddTransient<IOrchestratorAgent, OrchestratorAgent>();
+
+            // Agent 13 — Breakout Scanner (universe-level, not per-stock)
+            services.AddSingleton<IBreakoutScannerAgent, BreakoutScannerAgent>();
 
             return services;
         }

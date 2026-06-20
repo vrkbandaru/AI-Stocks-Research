@@ -67,25 +67,37 @@ namespace IndiaResearchAI.Agents.Fundamental
         private static int ComputeScore(FinancialData f)
         {
             int score = 50;
-            // Revenue growth
+
+            // Revenue growth — closed the 0-8% gap that previously left mature,
+            // steady-growth companies (typical for large IT/Infra names) untouched at 50.
             if      (f.RevenueGrowthYoY > 25)  score += 15;
             else if (f.RevenueGrowthYoY > 15)  score += 10;
-            else if (f.RevenueGrowthYoY > 8)   score += 5;
-            else if (f.RevenueGrowthYoY < 0)   score -= 15;
-            // EBITDA margin
+            else if (f.RevenueGrowthYoY > 8)   score += 6;
+            else if (f.RevenueGrowthYoY > 3)   score += 2;   // steady, modest growth
+            else if (f.RevenueGrowthYoY >= 0)  score -= 3;   // flat — mildly negative signal
+            else                                score -= 15;
+
+            // EBITDA margin — closed the 8-15% gap.
             if      (f.EbitdaMargin > 22) score += 10;
-            else if (f.EbitdaMargin > 15) score += 5;
-            else if (f.EbitdaMargin > 0 && f.EbitdaMargin < 8) score -= 10;
-            // ROCE
+            else if (f.EbitdaMargin > 15) score += 6;
+            else if (f.EbitdaMargin > 8)  score += 1;        // decent, unremarkable margin
+            else if (f.EbitdaMargin > 0)  score -= 10;
+
+            // ROCE — closed the 10-15% gap.
             if      (f.Roce > 25) score += 10;
-            else if (f.Roce > 15) score += 5;
-            else if (f.Roce > 0 && f.Roce < 10) score -= 10;
+            else if (f.Roce > 15) score += 6;
+            else if (f.Roce > 10) score += 1;                // acceptable capital efficiency
+            else if (f.Roce > 0)  score -= 10;
+
             // Debt
             if      (f.DebtToEquity < 0.3m) score += 8;
             else if (f.DebtToEquity > 1.5m) score -= 12;
+            else if (f.DebtToEquity > 0.8m) score -= 4;      // moderate leverage, mild drag
+
             // Order book (defense/infra stocks)
             if (f.OrderBook > 0 && f.Revenue > 0 && f.OrderBook / f.Revenue > 4)
                 score += 7;
+
             return Clamp(score);
         }
 

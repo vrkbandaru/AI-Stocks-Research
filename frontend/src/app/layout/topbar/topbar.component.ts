@@ -18,6 +18,7 @@ import { AiModelSelectorComponent } from '../../shared/components/ai-model-selec
       <nav class="nav">
         <a routerLink="/research"     routerLinkActive="active" class="nav-link">Research</a>
         <a routerLink="/portfolio"    routerLinkActive="active" class="nav-link">Portfolio</a>
+        <a routerLink="/breakouts"    routerLinkActive="active" class="nav-link nav-brk">📈 Breakouts</a>
         <a routerLink="/history"      routerLinkActive="active" class="nav-link">History</a>
         <a routerLink="/diagnostics"  routerLinkActive="active" class="nav-link nav-diag">🔧 Diagnostics</a>
         <app-ai-model-selector class="nav-ai-selector"></app-ai-model-selector>
@@ -51,6 +52,7 @@ import { AiModelSelectorComponent } from '../../shared/components/ai-model-selec
     .nav-link:hover { background:var(--bg-secondary); color:var(--text-primary); }
     .nav-link.active { background:var(--bg-info); color:var(--text-info); border-color:var(--border-info); }
     .nav-diag { font-size:12px; }
+    .nav-brk { font-size:12px; }
     .nav-ai-selector { margin-left: 10px; }
   `]
 })

@@ -16,6 +16,20 @@ namespace IndiaResearchAI.Core.Interfaces
         Task<List<StockReport>> RunBatchAsync(List<string> tickers, CancellationToken ct = default);
     }
 
+    /// <summary>
+    /// Agent 13: Breakout Scanner. Operates across a universe of stocks rather
+    /// than a single ticker — screens for technical breakout (bullish) and
+    /// breakdown (bearish) setups confirmed by volume, trend, and momentum.
+    /// </summary>
+    public interface IBreakoutScannerAgent
+    {
+        Task<BreakoutScanResult> ScanAsync(
+            List<string>? tickers = null,
+            int minSignalScore = 60,
+            IProgress<(int done, int total)>? progress = null,
+            CancellationToken ct = default);
+    }
+
     public interface IDataIngestionService
     {
         Task<Stock?>         GetStockAsync(string ticker, CancellationToken ct = default);
@@ -23,6 +37,12 @@ namespace IndiaResearchAI.Core.Interfaces
         Task<TechnicalData?> GetTechnicalsAsync(string ticker, CancellationToken ct = default);
         Task<List<NewsItem>> GetNewsAsync(string ticker, int days = 30, CancellationToken ct = default);
         Task<List<string>>   GetUniverseAsync(CancellationToken ct = default);
+        /// <summary>
+        /// Broader universe used by the breakout scanner — larger than the curated
+        /// watchlist so screening surfaces signals across more sectors. Still a
+        /// representative liquid universe, not literally every NSE/BSE listing.
+        /// </summary>
+        Task<List<string>>   GetScanUniverseAsync(CancellationToken ct = default);
         Task<(string crumb, string cookie)> GetYahooCrumbAsync(CancellationToken ct = default);
         /// <summary>Searches Yahoo Finance for a ticker/company name/ISIN match. Used by the Angular search box.</summary>
         Task<List<TickerSearchResult>> SearchTickersAsync(string query, CancellationToken ct = default);

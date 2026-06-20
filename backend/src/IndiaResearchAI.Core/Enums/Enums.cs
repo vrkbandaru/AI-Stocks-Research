@@ -7,7 +7,7 @@ namespace IndiaResearchAI.Core.Enums
     {
         DataIngestion, DataValidation, Fundamental, Valuation,
         Technical, NewsSentiment, Risk, MacroSector, Critic, Portfolio,
-        CorporateActions, Memory
+        CorporateActions, Memory, BreakoutScanner
     }
 
     public enum PipelineStage

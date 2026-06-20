@@ -71,5 +71,34 @@ namespace IndiaResearchAI.API.Extensions
             p.CurrentMessage,
             p.StartedAt
         );
+
+        public static BreakoutCandidateDto ToDto(this BreakoutCandidate c) => new(
+            c.Ticker,
+            c.Name,
+            c.Sector,
+            c.Direction.ToString(),
+            c.CurrentPrice,
+            c.DayChangePercent,
+            c.TriggerLevel,
+            c.BreakoutPercent,
+            c.VolumeRatio,
+            c.SignalScore,
+            c.Rsi,
+            c.MacdConfirms,
+            c.TrendConfirms,
+            c.Evidence,
+            c.SuggestedStopLoss,
+            c.SuggestedTarget,
+            c.ScannedAt
+        );
+
+        public static BreakoutScanResultDto ToDto(this BreakoutScanResult r) => new(
+            r.BullishBreakouts.Select(b => b.ToDto()).ToList(),
+            r.BearishBreakdowns.Select(b => b.ToDto()).ToList(),
+            r.StocksScanned,
+            r.StocksFailed,
+            r.ScannedAt,
+            Math.Round(r.Duration.TotalSeconds, 1)
+        );
     }
 }
