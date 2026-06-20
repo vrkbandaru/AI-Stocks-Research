@@ -1,0 +1,48 @@
+version: '3.9'
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/IndiaResearchAI.API/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      # Azure AI Foundry (optional)
+      - AzureFoundry__Endpoint=${AZURE_FOUNDRY_ENDPOINT}
+      - AzureFoundry__ApiKey=${AZURE_FOUNDRY_API_KEY}
+      - AzureFoundry__ModelName=${AZURE_FOUNDRY_MODEL:-gpt-4o-mini}
+      # Ollama (optional — point at host machine's Ollama, or the sidecar below)
+      - Ollama__Endpoint=${OLLAMA_ENDPOINT:-http://ollama:11434}
+      - Ollama__ModelName=${OLLAMA_MODEL:-llama3.1}
+      - ConnectionStrings__Redis=redis:6379
+    depends_on:
+      - redis
+    networks:
+      - app-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+
+  # Optional local Ollama sidecar — comment out if you run Ollama on the host instead.
+  # First run: docker compose exec ollama ollama pull llama3.1
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  ollama-data:

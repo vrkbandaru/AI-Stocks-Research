@@ -1,0 +1,42 @@
+# .NET
+**/bin/
+**/obj/
+**/*.user
+**/*.suo
+**/.vs/
+**/appsettings.local.json
+**/appsettings.*.local.json
+**/appsettings.Development.json
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+build/
+
+# Azure
+.azure/
+**/*.pubxml
+**/*.publishsettings
+
+# Secrets
+**/*.pfx
+**/*.key
+**/secrets.json
+
+# IDE
+.idea/
+.vscode/settings.json
+*.DS_Store
+Thumbs.db
+
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db

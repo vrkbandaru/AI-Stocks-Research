@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>IndiaResearchAI.API</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IndiaResearchAI.Core\IndiaResearchAI.Core.csproj" />
+    <ProjectReference Include="..\IndiaResearchAI.Infrastructure\IndiaResearchAI.Infrastructure.csproj" />
+    <ProjectReference Include="..\IndiaResearchAI.Agents\IndiaResearchAI.Agents.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR"             Version="1.1.0"  />
+    <PackageReference Include="Swashbuckle.AspNetCore"                   Version="6.9.0"  />
+    <PackageReference Include="Swashbuckle.AspNetCore.Annotations"       Version="6.9.0"  />
+    <PackageReference Include="Serilog.AspNetCore"                       Version="8.0.3"  />
+    <PackageReference Include="Serilog.Sinks.Console"                    Version="6.0.0"  />
+    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.22.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,75 @@
+using IndiaResearchAI.Core.DTOs;
+using IndiaResearchAI.Core.Models;
+
+namespace IndiaResearchAI.API.Extensions
+{
+    public static class MappingExtensions
+    {
+        public static StockReportDto ToDto(this StockReport r) => new()
+        {
+            Id                   = r.Id,
+            Ticker               = r.Ticker,
+            StockName            = r.Stock?.Name            ?? r.Ticker,
+            Exchange             = r.Stock?.Exchange.ToString() ?? "NSE",
+            Sector               = r.Stock?.Sector.ToString()   ?? string.Empty,
+            Price                = r.Stock?.CurrentPrice        ?? 0m,
+            PriceChangePercent   = r.Stock?.PriceChangePercent  ?? 0m,
+            PriceLastUpdated     = r.Stock?.LastUpdated         ?? r.GeneratedAt,
+            PriceSource          = r.Stock?.PriceSource         ?? string.Empty,
+            Recommendation       = r.Recommendation.ToString(),
+            Confidence           = r.Confidence.ToString(),
+            ConfidencePercent    = r.ConfidencePercent,
+            UpsideMin            = r.UpsideMin,
+            UpsideMax            = r.UpsideMax,
+            RiskScore            = r.RiskScore,
+            AllocationPercent    = r.AllocationPercent,
+            BullCases            = r.BullCases,
+            BearCases            = r.BearCases,
+            InvalidationTriggers = r.InvalidationTriggers,
+            FinalReasoning       = r.FinalReasoning,
+            AgentResults         = r.AgentResults.Select(a => a.ToDto()).ToList(),
+            Scoring              = r.Scoring.ToDto(),
+            PipelineStage        = r.CurrentStage.ToString(),
+            GeneratedAt          = r.GeneratedAt,
+            IsComplete           = r.IsComplete
+        };
+
+        public static AgentResultDto ToDto(this AgentResult a) => new()
+        {
+            AgentType    = a.AgentType.ToString(),
+            DisplayName  = a.AgentType.ToString(),
+            Score        = a.Score,
+            Summary      = a.Summary,
+            Bullets      = a.Bullets,
+            IsSuccessful = a.IsSuccessful,
+            Duration     = a.Duration
+        };
+
+        public static ScoringBreakdownDto ToDto(this ScoringBreakdown s) => new()
+        {
+            FundamentalScore     = s.FundamentalScore,
+            ValuationScore       = s.ValuationScore,
+            TechnicalScore       = s.TechnicalScore,
+            NewsSentimentScore   = s.NewsSentimentScore,
+            RiskScore            = s.RiskScore,
+            MacroSectorScore     = s.MacroSectorScore,
+            WeightedTotal        = s.WeightedTotal
+        };
+
+        public static PipelineStatusDto ToDto(this PipelineStatus p) => new(
+            p.RunId,
+            p.Ticker,
+            p.Stage.ToString(),
+            p.Agents.Select(a => new AgentStatusDto(
+                a.AgentType.ToString(),
+                a.DisplayName,
+                a.IsRunning,
+                a.IsComplete,
+                a.HasError,
+                a.Score)).ToList(),
+            p.ProgressPercent,
+            p.CurrentMessage,
+            p.StartedAt
+        );
+    }
+}

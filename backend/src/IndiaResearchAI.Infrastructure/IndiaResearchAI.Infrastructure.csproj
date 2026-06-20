@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>IndiaResearchAI.Infrastructure</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\IndiaResearchAI.Core\IndiaResearchAI.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity"                                  Version="1.13.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http"                       Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options"                    Version="9.0.0" />
+    <PackageReference Include="StackExchange.Redis"                             Version="2.8.16" />
+    <PackageReference Include="System.Text.Json"                                Version="9.0.0" />
+  </ItemGroup>
+</Project>
