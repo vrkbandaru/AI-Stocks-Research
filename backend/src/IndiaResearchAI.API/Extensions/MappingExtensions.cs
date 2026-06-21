@@ -96,6 +96,7 @@ namespace IndiaResearchAI.API.Extensions
             r.BullishBreakouts.Select(b => b.ToDto()).ToList(),
             r.BearishBreakdowns.Select(b => b.ToDto()).ToList(),
             r.StocksScanned,
+            r.StocksWithNoSignal,
             r.StocksFailed,
             r.ScannedAt,
             Math.Round(r.Duration.TotalSeconds, 1)

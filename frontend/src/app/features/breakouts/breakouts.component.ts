@@ -73,13 +73,26 @@ type SideFilter = 'both' | 'bull' | 'bear';
             <span class="chip-num">{{ result.stocksScanned }}</span>
             <span class="chip-label">Stocks scanned</span>
           </div>
-          <div class="summary-chip muted" *ngIf="result.stocksFailed > 0">
+          <div class="summary-chip muted" *ngIf="result.stocksWithNoSignal > 0">
+            <span class="chip-num">{{ result.stocksWithNoSignal }}</span>
+            <span class="chip-label">No breakout right now</span>
+          </div>
+          <div class="summary-chip error" *ngIf="result.stocksFailed > 0">
             <span class="chip-num">{{ result.stocksFailed }}</span>
-            <span class="chip-label">Failed to fetch</span>
+            <span class="chip-label">⚠ Couldn't fetch data</span>
           </div>
           <div class="summary-meta">
             Scanned {{ result.scannedAt | date:'dd-MMM HH:mm' }} · took {{ result.durationSeconds }}s
           </div>
+        </div>
+
+        <!-- Explain a quiet scan instead of leaving it ambiguous -->
+        <div class="quiet-note"
+          *ngIf="result.bullishBreakouts.length === 0 && result.bearishBreakdowns.length === 0 && result.stocksFailed === 0">
+          No stocks crossed the {{ minSignalScore }} signal-strength threshold this scan — and nothing failed
+          to fetch. That's a normal outcome: clean breakouts/breakdowns (a fresh 20-day high or low,
+          confirmed by volume) don't happen across the whole universe every day. Try lowering the
+          threshold to 40, or re-run later in the session.
         </div>
 
         <!-- Filter tabs -->
@@ -252,6 +265,15 @@ type SideFilter = 'both' | 'bull' | 'bear';
     .summary-strip { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
     .summary-chip { display: flex; flex-direction: column; align-items: center; padding: 10px 16px; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: 10px; min-width: 90px; }
     .summary-chip.muted { opacity: 0.75; }
+    .summary-chip.error { border-color: #FECACA; background: #FEF2F2; }
+    .summary-chip.error .chip-num { color: #991B1B; }
+    .summary-chip.error .chip-label { color: #991B1B; }
+
+    .quiet-note {
+      background: var(--bg-secondary); border: 0.5px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 12.5px;
+      color: var(--text-secondary); line-height: 1.55; margin-bottom: 16px;
+    }
     .chip-num { font-size: 22px; font-weight: 700; color: var(--text-primary); }
     .chip-label { font-size: 10.5px; color: var(--text-secondary); white-space: nowrap; }
     .summary-meta { font-size: 11px; color: var(--text-tertiary); margin-left: auto; }

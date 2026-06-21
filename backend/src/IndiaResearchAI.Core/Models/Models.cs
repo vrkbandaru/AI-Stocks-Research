@@ -208,6 +208,32 @@ namespace IndiaResearchAI.Core.Models
     }
 
     /// <summary>
+    /// Why a given ticker did or didn't produce a breakout candidate. Used to keep
+    /// "no signal today" (the normal, expected outcome for most stocks) clearly
+    /// separate from "we genuinely couldn't fetch data for this ticker" — these
+    /// were previously conflated, which made every quiet scan look like a system failure.
+    /// </summary>
+    public enum TickerScanOutcome
+    {
+        /// <summary>Found a qualifying breakout/breakdown candidate.</summary>
+        Candidate,
+        /// <summary>Data fetched fine; the stock simply isn't breaking out right now (the normal case).</summary>
+        NoSignal,
+        /// <summary>Price/technical data could not be fetched for this ticker — a genuine failure.</summary>
+        FetchFailed
+    }
+
+    /// <summary>
+    /// Wraps the outcome of scanning a single ticker, so the caller can tally
+    /// real failures separately from the (very common) "no breakout right now" case.
+    /// </summary>
+    public class TickerScanResult
+    {
+        public TickerScanOutcome     Outcome   { get; set; }
+        public BreakoutCandidate?    Candidate { get; set; }
+    }
+
+    /// <summary>
     /// One screened stock that triggered a technical breakout or breakdown signal.
     /// Purely a technical pattern match — not a fundamental recommendation, and not
     /// a guarantee of future performance. Always shown alongside its confirming evidence
@@ -247,6 +273,9 @@ namespace IndiaResearchAI.Core.Models
         public List<BreakoutCandidate> BullishBreakouts  { get; set; } = new();
         public List<BreakoutCandidate> BearishBreakdowns { get; set; } = new();
         public int                     StocksScanned     { get; set; }
+        /// <summary>Data fetched fine, but no breakout/breakdown triggered — the normal, expected case.</summary>
+        public int                     StocksWithNoSignal{ get; set; }
+        /// <summary>Genuine fetch failures only (e.g. ticker not found, Yahoo Finance unreachable).</summary>
         public int                     StocksFailed      { get; set; }
         public DateTime                ScannedAt         { get; set; }
         public TimeSpan                Duration          { get; set; }

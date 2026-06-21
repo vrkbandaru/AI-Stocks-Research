@@ -152,6 +152,9 @@ export interface BreakoutScanResult {
   bullishBreakouts: BreakoutCandidate[];
   bearishBreakdowns: BreakoutCandidate[];
   stocksScanned: number;
+  /** Data fetched fine, but no breakout/breakdown triggered — the normal, expected case. */
+  stocksWithNoSignal: number;
+  /** Genuine fetch failures only (ticker not found, Yahoo Finance unreachable, etc). */
   stocksFailed: number;
   scannedAt: string;
   durationSeconds: number;

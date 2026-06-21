@@ -134,6 +134,7 @@ namespace IndiaResearchAI.Core.DTOs
         List<BreakoutCandidateDto> BullishBreakouts,
         List<BreakoutCandidateDto> BearishBreakdowns,
         int      StocksScanned,
+        int      StocksWithNoSignal,
         int      StocksFailed,
         DateTime ScannedAt,
         double   DurationSeconds
