@@ -53,6 +53,7 @@ namespace IndiaResearchAI.API.Extensions
             NewsSentimentScore   = s.NewsSentimentScore,
             RiskScore            = s.RiskScore,
             MacroSectorScore     = s.MacroSectorScore,
+            BreakoutScore        = s.BreakoutScore,
             WeightedTotal        = s.WeightedTotal
         };
 

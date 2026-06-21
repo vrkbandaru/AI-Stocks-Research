@@ -125,15 +125,23 @@ namespace IndiaResearchAI.Core.Models
         public int     NewsSentimentScore { get; set; }
         public int     RiskScore          { get; set; }
         public int     MacroSectorScore   { get; set; }
+        /// <summary>
+        /// Live breakout/breakdown timing signal for this specific stock (Agent 13).
+        /// 50 = no current trigger (the normal case). Above 50 = live bullish
+        /// breakout; below 50 = live bearish breakdown. Intentionally a small
+        /// weight — this is a timing overlay, not part of the core thesis.
+        /// </summary>
+        public int     BreakoutScore      { get; set; } = 50;
         public decimal WeightedTotal      { get; set; }
 
         public decimal ComputeWeighted() =>
             FundamentalScore   * 0.30m +
             ValuationScore     * 0.20m +
-            TechnicalScore     * 0.15m +
+            TechnicalScore     * 0.10m +
             NewsSentimentScore * 0.10m +
             (100 - RiskScore)  * 0.20m +
-            MacroSectorScore   * 0.05m;
+            MacroSectorScore   * 0.05m +
+            BreakoutScore       * 0.05m;
     }
 
     public class PipelineStatus

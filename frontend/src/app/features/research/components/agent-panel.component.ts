@@ -85,8 +85,9 @@ export class AgentPanelComponent {
       MacroSector:     'Agent 8 — Macro / Sector',
       CorporateActions:'Agent 9 — Corporate Actions',
       Memory:          'Agent 10 — Memory',
-      Critic:          'Agent 11 — Critic / Debate',
-      Portfolio:       'Agent 12 — Portfolio'
+      BreakoutScanner: 'Agent 11 — Breakout Context',
+      Critic:          'Agent 12 — Critic / Debate',
+      Portfolio:       'Agent 13 — Portfolio'
     };
     return map[type] || type;
   }
@@ -98,7 +99,8 @@ export class AgentPanelComponent {
       Technical:       '📈', NewsSentiment:   '📰',
       Risk:            '🛡', MacroSector:     '🌏',
       CorporateActions:'🏛', Memory:          '🧠',
-      Critic:          '🔍', Portfolio:       '💼'
+      BreakoutScanner: '⚡', Critic:          '🔍',
+      Portfolio:       '💼'
     };
     return map[type] || '🤖';
   }
@@ -110,7 +112,8 @@ export class AgentPanelComponent {
       Technical:       '#FFFBEB', NewsSentiment:   '#F5F3FF',
       Risk:            '#FEF2F2', MacroSector:     '#ECFDF5',
       CorporateActions:'#FFF7ED', Memory:          '#F0F9FF',
-      Critic:          '#FAFAF9', Portfolio:       '#F0F9FF'
+      BreakoutScanner: '#FEFCE8', Critic:          '#FAFAF9',
+      Portfolio:       '#F0F9FF'
     };
     return map[type] || '#F8FAFC';
   }

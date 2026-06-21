@@ -28,6 +28,14 @@ namespace IndiaResearchAI.Core.Interfaces
             int minSignalScore = 60,
             IProgress<(int done, int total)>? progress = null,
             CancellationToken ct = default);
+
+        /// <summary>
+        /// Runs the same breakout/breakdown check used by the universe scanner,
+        /// but for a single ticker. Lets the per-stock research pipeline reuse
+        /// the exact same trigger logic without duplicating it or running a
+        /// full universe scan just to check one stock.
+        /// </summary>
+        Task<TickerScanResult> EvaluateTickerAsync(string ticker, CancellationToken ct = default);
     }
 
     public interface IDataIngestionService

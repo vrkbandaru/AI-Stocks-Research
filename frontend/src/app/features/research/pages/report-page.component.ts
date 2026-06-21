@@ -51,7 +51,7 @@ type Tab = 'overview' | 'agents' | 'scoring' | 'news' | 'pipeline';
       <div class="analyzing-state" *ngIf="analyzing && !pipelineStatus">
         <div class="as-spinner"></div>
         <div class="as-text">
-          Starting 12-agent pipeline for <strong>{{ ticker }}</strong>…
+          Starting 13-agent pipeline for <strong>{{ ticker }}</strong>…
           <span class="as-note">Fetching live data from NSE / BSE</span>
         </div>
       </div>
@@ -130,6 +130,31 @@ type Tab = 'overview' | 'agents' | 'scoring' | 'news' | 'pipeline';
 
         <!-- Overview tab -->
         <div *ngIf="activeTab==='overview'" class="tab-body">
+
+          <!-- Agent 13 widget: live breakout/breakdown context for this stock -->
+          <div class="breakout-widget" *ngIf="breakoutResult"
+            [class.bw-bull]="breakoutResult.score > 55"
+            [class.bw-bear]="breakoutResult.score < 45"
+            [class.bw-neutral]="breakoutResult.score >= 45 && breakoutResult.score <= 55">
+            <div class="bw-header">
+              <span class="bw-icon">{{ breakoutResult.score > 55 ? '🟢' : breakoutResult.score < 45 ? '🔴' : '⚪' }}</span>
+              <span class="bw-title">
+                {{ breakoutResult.score > 55 ? 'Live Bullish Breakout' :
+                   breakoutResult.score < 45 ? 'Live Bearish Breakdown' :
+                   'No Active Breakout Right Now' }}
+              </span>
+              <a routerLink="/breakouts" class="bw-link">Full scanner →</a>
+            </div>
+            <p class="bw-summary">{{ breakoutResult.summary }}</p>
+            <ul class="bw-bullets" *ngIf="breakoutResult.bullets?.length">
+              <li *ngFor="let b of breakoutResult.bullets">{{ b }}</li>
+            </ul>
+            <div class="bw-caveat">
+              ⚠ Technical pattern signal only — not a guarantee. Used as a small timing
+              overlay ({{ '5%' }} weight) on top of the fundamental/valuation thesis above.
+            </div>
+          </div>
+
           <div class="cases-grid">
             <div class="case-card bull">
               <div class="case-title">🟢 Bull Case</div>
@@ -230,7 +255,7 @@ type Tab = 'overview' | 'agents' | 'scoring' | 'news' | 'pipeline';
 
         <!-- Pipeline tab -->
         <div *ngIf="activeTab==='pipeline'" class="tab-body">
-          <div class="pipe-header">All 12 agents — pipeline execution</div>
+          <div class="pipe-header">All 13 agents — pipeline execution</div>
           <div class="pipe-stages">
             <div class="pipe-step" *ngFor="let step of pipelineSteps; let i = index">
               <div class="pipe-dot">{{ i + 1 }}</div>
@@ -271,7 +296,7 @@ type Tab = 'overview' | 'agents' | 'scoring' | 'news' | 'pipeline';
               </div>
               <div class="meta-item">
                 <span class="meta-label">Agents Run</span>
-                <span class="meta-val">{{ report!.agentResults.length }} / 12</span>
+                <span class="meta-val">{{ report!.agentResults.length }} / 13</span>
               </div>
               <div class="meta-item">
                 <span class="meta-label">Data Source</span>
@@ -336,6 +361,22 @@ type Tab = 'overview' | 'agents' | 'scoring' | 'news' | 'pipeline';
     @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
 
     /* Cases */
+    /* Agent 13 widget — breakout context */
+    .breakout-widget { border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 0.5px solid; }
+    .breakout-widget.bw-bull    { background: #F0FDF4; border-color: #BBF7D0; }
+    .breakout-widget.bw-bear    { background: #FEF2F2; border-color: #FECACA; }
+    .breakout-widget.bw-neutral { background: var(--bg-secondary); border-color: var(--border); }
+    .bw-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .bw-icon { font-size: 15px; }
+    .bw-title { font-size: 13px; font-weight: 600; color: var(--text-primary); flex: 1; }
+    .bw-link { font-size: 11.5px; color: #1D4ED8; text-decoration: none; white-space: nowrap; }
+    .bw-link:hover { text-decoration: underline; }
+    .bw-summary { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 8px; }
+    .bw-bullets { list-style: none; padding: 0; margin: 0 0 10px; }
+    .bw-bullets li { font-size: 12px; color: var(--text-secondary); padding: 3px 0 3px 12px; position: relative; line-height: 1.45; }
+    .bw-bullets li::before { content: "·"; position: absolute; left: 2px; color: var(--text-tertiary); }
+    .bw-caveat { font-size: 11px; color: var(--text-tertiary); line-height: 1.5; border-top: 0.5px solid rgba(0,0,0,0.06); padding-top: 8px; }
+
     .cases-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
     .case-card { border-radius:12px; padding:16px; }
     .case-card.bull { background:#F0FDF4; border:0.5px solid #BBF7D0; }
@@ -436,8 +477,9 @@ export class ReportPageComponent implements OnInit, OnDestroy {
     { name: 'Agent 8 — Macro / Sector',     desc: 'Adds India-specific policy context, capex cycle and sector tailwinds.' },
     { name: 'Agent 9 — Corporate Actions',  desc: 'Tracks dividends, splits, bonuses and pledge data from exchange filings.' },
     { name: 'Agent 10 — Memory',            desc: 'Compares current thesis against prior reports to detect drift or rating changes.' },
-    { name: 'Agent 11 — Critic / Debate',   desc: 'Challenges assumptions from all agents. Adjusts confidence on weak signals.' },
-    { name: 'Agent 12 — Portfolio',         desc: 'Produces final Buy/Hold/Sell, 1-year range, risk score and portfolio allocation.' },
+    { name: 'Agent 11 — Breakout Context',  desc: 'Checks if this stock is at a live breakout/breakdown level right now — a timing overlay on the thesis.' },
+    { name: 'Agent 12 — Critic / Debate',   desc: 'Challenges assumptions from all agents. Adjusts confidence on weak signals.' },
+    { name: 'Agent 13 — Portfolio',         desc: 'Produces final Buy/Hold/Sell, 1-year range, risk score and portfolio allocation.' },
   ];
 
   constructor(
@@ -533,6 +575,10 @@ export class ReportPageComponent implements OnInit, OnDestroy {
     return this.report?.agentResults.find(a => a.agentType === 'Critic');
   }
 
+  get breakoutResult() {
+    return this.report?.agentResults.find(a => a.agentType === 'BreakoutScanner');
+  }
+
   get weightRows() {
     if (!this.report?.scoring) return [];
     const s = this.report.scoring;
@@ -540,9 +586,10 @@ export class ReportPageComponent implements OnInit, OnDestroy {
       { label: 'Fundamentals',    weight: 30, raw: s.fundamentalScore },
       { label: 'Risk (inverted)', weight: 20, raw: 100 - s.riskScore },
       { label: 'Valuation',       weight: 20, raw: s.valuationScore },
-      { label: 'Technicals',      weight: 15, raw: s.technicalScore },
+      { label: 'Technicals',      weight: 10, raw: s.technicalScore },
       { label: 'News & Sentiment',weight: 10, raw: s.newsSentimentScore },
       { label: 'Macro / Sector',  weight: 5,  raw: s.macroSectorScore },
+      { label: 'Breakout Timing', weight: 5,  raw: s.breakoutScore },
     ];
   }
 
@@ -576,7 +623,7 @@ export class ReportPageComponent implements OnInit, OnDestroy {
       Fundamental:'3. Fundamental', Valuation:'4. Valuation', Technical:'5. Technical',
       NewsSentiment:'6. News & Sentiment', Risk:'7. Risk', MacroSector:'8. Macro/Sector',
       CorporateActions:'9. Corp. Actions', Memory:'10. Memory',
-      Critic:'11. Critic', Portfolio:'12. Portfolio'
+      BreakoutScanner:'11. Breakout Context', Critic:'12. Critic', Portfolio:'13. Portfolio'
     };
     return map[type] || type;
   }

@@ -64,6 +64,7 @@ namespace IndiaResearchAI.Core.DTOs
         public int     NewsSentimentScore { get; init; }
         public int     RiskScore          { get; init; }
         public int     MacroSectorScore   { get; init; }
+        public int     BreakoutScore      { get; init; }
         public decimal WeightedTotal      { get; init; }
     }
 

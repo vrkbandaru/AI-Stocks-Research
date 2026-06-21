@@ -39,9 +39,11 @@ namespace IndiaResearchAI.Agents.CorporateActions
 
             try
             {
-                // Use string interpolation — no string.Format with {0} templates
+                // Use string interpolation — no string.Format with {0} templates.
+                // Percent-encode the path segment: tickers like M&M or BAJAJ-AUTO
+                // contain characters that break an unescaped URL path.
                 var symbol = $"{ticker}.NS";
-                var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}" +
+                var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(symbol)}" +
                              "?interval=1d&range=1y&events=div%2Csplit%2Cearn";
 
                 var client = _httpFactory.CreateClient("YahooFinance");
@@ -50,7 +52,8 @@ namespace IndiaResearchAI.Agents.CorporateActions
                 // Try BSE if NSE fails
                 if (!resp.IsSuccessStatusCode)
                 {
-                    url  = $"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.BO" +
+                    var bseSymbol = $"{ticker}.BO";
+                    url  = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(bseSymbol)}" +
                            "?interval=1d&range=1y&events=div%2Csplit%2Cearn";
                     resp = await client.GetAsync(url, ct);
                 }

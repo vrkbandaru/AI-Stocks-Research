@@ -12,7 +12,7 @@ import { AiModelSelectorComponent } from '../../shared/components/ai-model-selec
         <div class="logo-mark">IA</div>
         <div class="logo-text">
           <span class="brand">IndiaResearch<span class="accent">AI</span></span>
-          <span class="tagline">12-agent stock analysis · NSE / BSE · Live data</span>
+          <span class="tagline">13-agent stock analysis · NSE / BSE · Live data</span>
         </div>
       </div>
       <nav class="nav">

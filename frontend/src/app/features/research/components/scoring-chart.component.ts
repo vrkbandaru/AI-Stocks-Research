@@ -60,9 +60,10 @@ export class ScoringChartComponent {
       { label: 'Fundamentals', emoji: '📊', value: this.scoring.fundamentalScore, weight: 30 },
       { label: 'Risk (inverted)', emoji: '🛡', value: 100 - this.scoring.riskScore, weight: 20 },
       { label: 'Valuation', emoji: '🧮', value: this.scoring.valuationScore, weight: 20 },
-      { label: 'Technicals', emoji: '📈', value: this.scoring.technicalScore, weight: 15 },
+      { label: 'Technicals', emoji: '📈', value: this.scoring.technicalScore, weight: 10 },
       { label: 'News & Sentiment', emoji: '📰', value: this.scoring.newsSentimentScore, weight: 10 },
       { label: 'Macro / Sector', emoji: '🌏', value: this.scoring.macroSectorScore, weight: 5 },
+      { label: 'Breakout Timing', emoji: '⚡', value: this.scoring.breakoutScore, weight: 5 },
     ];
   }
 

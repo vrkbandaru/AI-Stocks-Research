@@ -1,3 +1,4 @@
+using IndiaResearchAI.Agents.BreakoutScanner;
 using IndiaResearchAI.Agents.CorporateActions;
 using IndiaResearchAI.Agents.Critic;
 using IndiaResearchAI.Agents.DataIngestion;
@@ -18,7 +19,7 @@ using Microsoft.Extensions.Logging;
 namespace IndiaResearchAI.Agents.Orchestrator
 {
     /// <summary>
-    /// Orchestrates the full 12-agent pipeline:
+    /// Orchestrates the full 13-agent pipeline:
     ///  1  DataIngestionAgent     — fetch all raw data
     ///  2  DataValidationAgent    — validate quality, block on failure
     ///  3  FundamentalAgent       — business quality, growth, margins
@@ -29,8 +30,9 @@ namespace IndiaResearchAI.Agents.Orchestrator
     ///  8  MacroSectorAgent       — India policy, sector cycle
     ///  9  CorporateActionsAgent  — dividends, splits, pledges
     /// 10  MemoryAgent            — thesis history, drift detection
-    /// 11  CriticAgent            — challenges assumptions (debate)
-    /// 12  PortfolioAgent         — final verdict, allocation
+    /// 11  BreakoutContextAgent   — live breakout/breakdown timing signal
+    /// 12  CriticAgent            — challenges assumptions (debate)
+    /// 13  PortfolioAgent         — final verdict, allocation
     /// </summary>
     public class OrchestratorAgent : IOrchestratorAgent
     {
@@ -44,6 +46,7 @@ namespace IndiaResearchAI.Agents.Orchestrator
         private readonly MacroSectorAgent      _macro;
         private readonly CorporateActionsAgent _corporateActions;
         private readonly MemoryAgent           _memory;
+        private readonly BreakoutContextAgent  _breakoutContext;
         private readonly CriticAgent           _critic;
         private readonly PortfolioAgent        _portfolio;
         private readonly IDataIngestionService _dataService;
@@ -61,6 +64,7 @@ namespace IndiaResearchAI.Agents.Orchestrator
             MacroSectorAgent      macro,
             CorporateActionsAgent corporateActions,
             MemoryAgent           memory,
+            BreakoutContextAgent  breakoutContext,
             CriticAgent           critic,
             PortfolioAgent        portfolio,
             IDataIngestionService dataService,
@@ -77,6 +81,7 @@ namespace IndiaResearchAI.Agents.Orchestrator
             _macro            = macro;
             _corporateActions = corporateActions;
             _memory           = memory;
+            _breakoutContext  = breakoutContext;
             _critic           = critic;
             _portfolio        = portfolio;
             _dataService      = dataService;
@@ -130,11 +135,11 @@ namespace IndiaResearchAI.Agents.Orchestrator
                 return report;
             }
 
-            // ── Stage 3: Parallel analysis (8 agents) ────────────────────────
-            Emit(PipelineStage.ParallelAnalysis, "Agents 3–10: Running 8 specialist agents in parallel…", 25,
+            // ── Stage 3: Parallel analysis (9 agents) ────────────────────────
+            Emit(PipelineStage.ParallelAnalysis, "Agents 3–11: Running 9 specialist agents in parallel…", 25,
                 MakeStatuses(new[] { AgentType.Fundamental, AgentType.Valuation, AgentType.Technical,
                     AgentType.NewsSentiment, AgentType.Risk, AgentType.MacroSector,
-                    AgentType.CorporateActions, AgentType.Memory }, running: true));
+                    AgentType.CorporateActions, AgentType.Memory, AgentType.BreakoutScanner }, running: true));
 
             var parallelResults = await Task.WhenAll(
                 _fundamental.AnalyzeAsync(ticker, ct),
@@ -144,7 +149,8 @@ namespace IndiaResearchAI.Agents.Orchestrator
                 _risk.AnalyzeAsync(ticker, ct),
                 _macro.AnalyzeAsync(ticker, ct),
                 _corporateActions.AnalyzeAsync(ticker, ct),
-                _memory.AnalyzeAsync(ticker, ct)
+                _memory.AnalyzeAsync(ticker, ct),
+                _breakoutContext.AnalyzeAsync(ticker, ct)
             );
 
             report.AgentResults.AddRange(parallelResults);
@@ -153,7 +159,7 @@ namespace IndiaResearchAI.Agents.Orchestrator
                 MakeStatuses(parallelResults.Select(r => r.AgentType).ToArray(), results: parallelResults));
 
             // ── Stage 4: Debate ───────────────────────────────────────────────
-            Emit(PipelineStage.Debate, "Agent 11: Critic reviewing all agent assumptions…", 72);
+            Emit(PipelineStage.Debate, "Agent 12: Critic reviewing all agent assumptions…", 72);
             var criticResult = await _critic.CritiqueAsync(ticker, parallelResults.ToList(), ct);
             report.AgentResults.Add(criticResult);
 
@@ -164,7 +170,7 @@ namespace IndiaResearchAI.Agents.Orchestrator
             report.Scoring = scoring;
 
             // ── Stage 6: Final recommendation ────────────────────────────────
-            Emit(PipelineStage.Recommendation, "Agent 12: Portfolio agent producing final verdict…", 92);
+            Emit(PipelineStage.Recommendation, "Agent 13: Portfolio agent producing final verdict…", 92);
             var rec = await _portfolio.ProduceFinalRecommendationAsync(
                 ticker, scoring, parallelResults.ToList(), ct);
 
@@ -216,7 +222,8 @@ namespace IndiaResearchAI.Agents.Orchestrator
                 TechnicalScore     = Get(AgentType.Technical),
                 NewsSentimentScore = Get(AgentType.NewsSentiment),
                 RiskScore          = Get(AgentType.Risk),
-                MacroSectorScore   = Get(AgentType.MacroSector)
+                MacroSectorScore   = Get(AgentType.MacroSector),
+                BreakoutScore      = Get(AgentType.BreakoutScanner)
             };
         }
 

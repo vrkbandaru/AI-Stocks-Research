@@ -348,8 +348,14 @@ namespace IndiaResearchAI.Infrastructure.Services
             CancellationToken ct)
         {
             // Use string interpolation — never string.Format with {0} const template
-            var symbol = $"{ticker}.{exchange}";
-            var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range}";
+            // Build the path segment from ticker+exchange first, THEN percent-encode
+            // the whole thing. Tickers with special characters are real and common
+            // on NSE — e.g. M&M (Mahindra & Mahindra), BAJAJ-AUTO — and an
+            // unescaped "&" inside a URL path breaks Yahoo's query-string parsing,
+            // turning a valid symbol into a guaranteed fetch failure.
+            var symbol      = $"{ticker}.{exchange}";
+            var encodedPath = Uri.EscapeDataString(symbol);
+            var url         = $"https://query1.finance.yahoo.com/v8/finance/chart/{encodedPath}?interval={interval}&range={range}";
 
             _logger.LogDebug("GET {Url}", url);
             try
@@ -410,9 +416,10 @@ namespace IndiaResearchAI.Infrastructure.Services
                 var (crumb, cookie) = await GetYahooCrumbAsync(ct);
                 if (string.IsNullOrEmpty(crumb)) return null;
 
-                var symbol  = $"{ticker}.NS";
-                var modules = "financialData,defaultKeyStatistics,incomeStatementHistory,balanceSheetHistory,cashflowStatementHistory";
-                var url     = $"https://query1.finance.yahoo.com/v10/finance/quoteSummary/{symbol}?modules={modules}&crumb={Uri.EscapeDataString(crumb)}";
+                var symbol      = $"{ticker}.NS";
+                var encodedPath = Uri.EscapeDataString(symbol);
+                var modules     = "financialData,defaultKeyStatistics,incomeStatementHistory,balanceSheetHistory,cashflowStatementHistory";
+                var url = $"https://query1.finance.yahoo.com/v10/finance/quoteSummary/{encodedPath}?modules={modules}&crumb={Uri.EscapeDataString(crumb)}";
 
                 var resp = await CreateClient(cookie).GetAsync(url, ct);
                 if (!resp.IsSuccessStatusCode)
@@ -474,7 +481,7 @@ namespace IndiaResearchAI.Infrastructure.Services
             try
             {
                 var symbol = $"{ticker}.NS";
-                var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=1d";
+                var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(symbol)}?interval=1d&range=1d";
                 var resp   = await CreateClient().GetAsync(url, ct);
                 if (!resp.IsSuccessStatusCode) return null;
 
@@ -518,7 +525,7 @@ namespace IndiaResearchAI.Infrastructure.Services
             string ticker, string exchange, CancellationToken ct)
         {
             var symbol = $"{ticker}.{exchange}";
-            var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval=1d&range=6mo";
+            var url    = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(symbol)}?interval=1d&range=6mo";
 
             try
             {

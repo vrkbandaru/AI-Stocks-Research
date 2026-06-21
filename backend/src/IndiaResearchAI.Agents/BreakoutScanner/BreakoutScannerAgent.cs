@@ -129,7 +129,7 @@ namespace IndiaResearchAI.Agents.BreakoutScanner
         }
 
 
-        private async Task<TickerScanResult> EvaluateTickerAsync(string ticker, CancellationToken ct)
+        public async Task<TickerScanResult> EvaluateTickerAsync(string ticker, CancellationToken ct = default)
         {
             ticker = ticker.Trim().ToUpperInvariant().Replace("{", "").Replace("}", "");
 

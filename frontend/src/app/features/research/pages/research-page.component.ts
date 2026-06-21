@@ -111,7 +111,7 @@ import { StockSummary, TickerSearchResult } from '../../../core/models/models';
       </div>
     </div>
 
-    <!-- How it works — 12 agent steps -->
+    <!-- How it works — 13 agent steps -->
     <div class="pipeline-info">
       <h2 class="section-title">12-Agent Pipeline</h2>
       <div class="pipeline-steps">
@@ -213,6 +213,7 @@ export class ResearchPageComponent implements OnInit, OnDestroy {
     { name: 'Macro / Sector',    desc: 'India policy, capex cycle and sector tailwinds.' },
     { name: 'Corporate Actions', desc: 'Dividends, splits, bonuses from exchange data.' },
     { name: 'Memory',            desc: 'Compares against prior reports, detects thesis drift.' },
+    { name: 'Breakout Context',  desc: 'Checks if this stock is at a live technical breakout/breakdown level right now.' },
     { name: 'Critic / Debate',   desc: 'Challenges agent assumptions, adjusts confidence.' },
     { name: 'Portfolio',         desc: 'Final Buy/Hold/Sell, 1-year range, allocation.' },
   ];

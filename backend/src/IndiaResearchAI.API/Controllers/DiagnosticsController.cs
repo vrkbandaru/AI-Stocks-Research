@@ -152,9 +152,11 @@ namespace IndiaResearchAI.API.Controllers
             ticker = ticker.Trim().ToUpperInvariant();
             var results = new Dictionary<string, object>();
 
-            // Test correct URL construction (no {0} format bug)
-            var priceUrl = $"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?interval=1d&range=1d";
-            var chartUrl = $"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?interval=1d&range=6mo";
+            // Percent-encode the ticker.exchange path segment — tickers with
+            // special characters (M&M, BAJAJ-AUTO) break an unescaped URL path.
+            var encodedSymbol = Uri.EscapeDataString($"{ticker}.NS");
+            var priceUrl = $"https://query1.finance.yahoo.com/v8/finance/chart/{encodedSymbol}?interval=1d&range=1d";
+            var chartUrl = $"https://query1.finance.yahoo.com/v8/finance/chart/{encodedSymbol}?interval=1d&range=6mo";
             var newsUrl  = $"https://query1.finance.yahoo.com/v1/finance/search?q={Uri.EscapeDataString(ticker)}&newsCount=5&quotesCount=0";
 
             results["url_price"]   = priceUrl;
@@ -206,8 +208,9 @@ namespace IndiaResearchAI.API.Controllers
         private async Task<CheckResult> CheckYahooPrice(string ticker, CancellationToken ct)
         {
             var sw  = Stopwatch.StartNew();
-            // Critical: use string interpolation — NOT string.Format with {0}
-            var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?interval=1d&range=1d";
+            // Critical: use string interpolation — NOT string.Format with {0}.
+            // Also percent-encode the path segment for tickers like M&M.
+            var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(ticker + ".NS")}?interval=1d&range=1d";
             try
             {
                 var client = _httpFactory.CreateClient("YahooFinance");
@@ -233,7 +236,7 @@ namespace IndiaResearchAI.API.Controllers
         private async Task<CheckResult> CheckYahooChart(string ticker, CancellationToken ct)
         {
             var sw  = Stopwatch.StartNew();
-            var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}.NS?interval=1d&range=6mo";
+            var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{Uri.EscapeDataString(ticker + ".NS")}?interval=1d&range=6mo";
             try
             {
                 var client  = _httpFactory.CreateClient("YahooFinance");

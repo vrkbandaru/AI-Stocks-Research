@@ -105,8 +105,9 @@ namespace IndiaResearchAI.API.Extensions
             services.AddTransient<MacroSectorAgent>();        // Agent  8
             services.AddTransient<CorporateActionsAgent>();   // Agent  9
             services.AddTransient<MemoryAgent>();             // Agent 10
-            services.AddTransient<CriticAgent>();             // Agent 11
-            services.AddTransient<PortfolioAgent>();          // Agent 12
+            services.AddTransient<BreakoutContextAgent>();    // Agent 11 — per-stock breakout/breakdown timing
+            services.AddTransient<CriticAgent>();             // Agent 12
+            services.AddTransient<PortfolioAgent>();          // Agent 13
 
             // ── Orchestrator ──────────────────────────────────────────────────
             services.AddTransient<IOrchestratorAgent, OrchestratorAgent>();

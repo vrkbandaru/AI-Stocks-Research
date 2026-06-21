@@ -55,6 +55,8 @@ export interface ScoringBreakdown {
   newsSentimentScore: number;
   riskScore: number;
   macroSectorScore: number;
+  /** Live breakout/breakdown timing signal for this stock. 50 = no current trigger (normal). */
+  breakoutScore: number;
   weightedTotal: number;
 }
 
