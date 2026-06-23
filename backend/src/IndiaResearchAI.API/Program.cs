@@ -35,12 +35,16 @@ builder.Services.AddSwaggerGen(c =>
     {
         Title       = "IndiaResearchAI API",
         Version     = "v1",
-        Description = "12-agent Indian stock research pipeline · NSE / BSE · Live Yahoo Finance data"
+        Description = "13-agent Indian stock research pipeline · NSE / BSE · Live Yahoo Finance data"
     });
     c.EnableAnnotations();
 });
 
 builder.Services.AddSignalR();
+
+// Calibration tracker — periodically grades past report verdicts against
+// actual subsequent price movement at 7/30/90-day checkpoints.
+builder.Services.AddHostedService<IndiaResearchAI.API.BackgroundServices.CalibrationBackgroundService>();
 
 // CORS — allow Angular dev server and production static web app
 var allowedOrigins = builder.Configuration["AllowedOrigins"]?.Split(',')

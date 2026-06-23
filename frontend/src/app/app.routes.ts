@@ -32,5 +32,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/breakouts/breakouts.component')
       .then(m => m.BreakoutsComponent)
   },
+  {
+    path: 'track-record',
+    loadComponent: () => import('./features/calibration/calibration.component')
+      .then(m => m.CalibrationComponent)
+  },
   { path: '**', redirectTo: 'research' }
 ];

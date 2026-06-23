@@ -68,6 +68,34 @@ namespace IndiaResearchAI.Core.Interfaces
         Task<StockReport?>       GetLatestAsync(string ticker, CancellationToken ct = default);
         Task<List<StockReport>>  GetAllAsync(int page = 1, int pageSize = 20, CancellationToken ct = default);
         Task<List<StockReport>>  GetByTickerAsync(string ticker, CancellationToken ct = default);
+        /// <summary>Every stored report, unpaginated — needed by the calibration job to find what's due for grading.</summary>
+        Task<List<StockReport>>  GetAllUngatedAsync(CancellationToken ct = default);
+    }
+
+    public interface ICalibrationRepository
+    {
+        Task SaveCheckAsync(CalibrationCheck check, CancellationToken ct = default);
+        Task<List<CalibrationCheck>> GetAllChecksAsync(CancellationToken ct = default);
+        Task<List<CalibrationCheck>> GetChecksByReportIdAsync(string reportId, CancellationToken ct = default);
+        Task<bool> CheckExistsAsync(string reportId, CalibrationHorizon horizon, CancellationToken ct = default);
+    }
+
+    /// <summary>
+    /// Grades completed reports against actual subsequent price movement at
+    /// 7/30/90-day checkpoints, and aggregates the historical hit rate.
+    /// This is the "did our past calls turn out to be right" tracker.
+    /// </summary>
+    public interface ICalibrationService
+    {
+        /// <summary>
+        /// Scans all completed reports, creates any checkpoints that have newly
+        /// come due (i.e. enough time has elapsed since GeneratedAt), grades them
+        /// against the live price, and stores the result. Safe to call repeatedly —
+        /// already-graded checkpoints are never recomputed or overwritten.
+        /// </summary>
+        Task<int> RunDueChecksAsync(CancellationToken ct = default);
+
+        Task<CalibrationDashboard> GetDashboardAsync(CancellationToken ct = default);
     }
 
     /// <summary>

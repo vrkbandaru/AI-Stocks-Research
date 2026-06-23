@@ -141,5 +141,45 @@ namespace IndiaResearchAI.Core.DTOs
         double   DurationSeconds
     );
 
+    public record CalibrationCheckDto(
+        string   Id,
+        string   ReportId,
+        string   Ticker,
+        string   Recommendation,
+        string   Confidence,
+        int      HorizonDays,
+        DateTime ReportGeneratedAt,
+        DateTime CheckDueAt,
+        decimal  PriceAtCall,
+        decimal  PriceAtCheck,
+        decimal  ActualChangePercent,
+        decimal  PredictedUpsideMin,
+        decimal  PredictedUpsideMax,
+        string   DirectionOutcome,
+        bool     WithinPredictedRange,
+        DateTime? GradedAt
+    );
+
+    public record CalibrationStatsDto(
+        int      HorizonDays,
+        string?  RecommendationFilter,
+        int      TotalGraded,
+        int      CorrectCount,
+        int      IncorrectCount,
+        int      InconclusiveCount,
+        int      WithinRangeCount,
+        decimal  AverageActualChangePercent,
+        decimal? HitRatePercent
+    );
+
+    public record CalibrationDashboardDto(
+        List<CalibrationStatsDto> StatsByHorizon,
+        List<CalibrationStatsDto> StatsByRecommendationAndHorizon,
+        List<CalibrationCheckDto> RecentChecks,
+        int      PendingCheckCount,
+        int      TotalReportsTracked,
+        DateTime GeneratedAt
+    );
+
     public record ApiResponse<T>(bool Success, T? Data, string? Error = null);
 }

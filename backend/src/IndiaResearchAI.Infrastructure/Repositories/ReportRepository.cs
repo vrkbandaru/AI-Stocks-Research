@@ -64,5 +64,12 @@ namespace IndiaResearchAI.Infrastructure.Repositories
             }
             finally { _lock.Release(); }
         }
+
+        public async Task<List<StockReport>> GetAllUngatedAsync(CancellationToken ct = default)
+        {
+            await _lock.WaitAsync(ct);
+            try   { return _reports.ToList(); }
+            finally { _lock.Release(); }
+        }
     }
 }

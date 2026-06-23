@@ -162,3 +162,50 @@ export interface BreakoutScanResult {
   durationSeconds: number;
 }
 
+export type DirectionOutcome = 'Correct' | 'Incorrect' | 'Inconclusive';
+
+/** One graded checkpoint for one historical report — did the call turn out right? */
+export interface CalibrationCheck {
+  id: string;
+  reportId: string;
+  ticker: string;
+  recommendation: string;
+  confidence: string;
+  horizonDays: number;
+  reportGeneratedAt: string;
+  checkDueAt: string;
+  priceAtCall: number;
+  priceAtCheck: number;
+  actualChangePercent: number;
+  predictedUpsideMin: number;
+  predictedUpsideMax: number;
+  directionOutcome: DirectionOutcome;
+  withinPredictedRange: boolean;
+  gradedAt: string | null;
+}
+
+/** Aggregate hit-rate stats for one horizon, optionally filtered by recommendation. */
+export interface CalibrationStats {
+  horizonDays: number;
+  /** null = all recommendations combined */
+  recommendationFilter: string | null;
+  totalGraded: number;
+  correctCount: number;
+  incorrectCount: number;
+  inconclusiveCount: number;
+  withinRangeCount: number;
+  averageActualChangePercent: number;
+  /** null when there's no decisive sample yet — show "not enough data", never a fake 0%/100%. */
+  hitRatePercent: number | null;
+}
+
+export interface CalibrationDashboard {
+  statsByHorizon: CalibrationStats[];
+  statsByRecommendationAndHorizon: CalibrationStats[];
+  recentChecks: CalibrationCheck[];
+  /** Checkpoints that exist but haven't matured (e.g. a 90-day check on a report from last week). */
+  pendingCheckCount: number;
+  totalReportsTracked: number;
+  generatedAt: string;
+}
+

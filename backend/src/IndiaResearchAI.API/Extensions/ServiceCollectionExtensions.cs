@@ -93,6 +93,8 @@ namespace IndiaResearchAI.API.Extensions
             services.AddSingleton<IDataIngestionService,  DataIngestionService>();
             services.AddSingleton<IDataValidationService, DataValidationService>();
             services.AddSingleton<IReportRepository,      InMemoryReportRepository>();
+            services.AddSingleton<ICalibrationRepository, InMemoryCalibrationRepository>();
+            services.AddSingleton<ICalibrationService,    CalibrationService>();
 
             // ── 12 Agents (transient — fresh per pipeline run) ───────────────
             services.AddTransient<DataIngestionAgent>();      // Agent  1

@@ -78,7 +78,7 @@ namespace IndiaResearchAI.API.Controllers
             return Ok(new ApiResponse<List<StockSummaryDto>>(true, summaries));
         }
 
-        /// <summary>Run full 12-agent analysis pipeline for a ticker</summary>
+        /// <summary>Run full 13-agent analysis pipeline for a ticker</summary>
         [HttpPost("analyze")]
         [ProducesResponseType(typeof(ApiResponse<StockReportDto>), 200)]
         [ProducesResponseType(typeof(ApiResponse<object>), 400)]

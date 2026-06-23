@@ -288,4 +288,92 @@ namespace IndiaResearchAI.Core.Models
         public DateTime                ScannedAt         { get; set; }
         public TimeSpan                Duration          { get; set; }
     }
+
+    // ── Calibration / Backtesting ──────────────────────────────────────────────
+
+    /// <summary>The three checkpoints every completed report is graded against.</summary>
+    public enum CalibrationHorizon
+    {
+        Day7  = 7,
+        Day30 = 30,
+        Day90 = 90
+    }
+
+    /// <summary>
+    /// Whether the report's direction call (Buy/Hold/Sell) matched what the
+    /// price actually did by this checkpoint. Computed once, then frozen —
+    /// a past checkpoint is a historical fact and is never recalculated.
+    /// </summary>
+    public enum DirectionOutcome
+    {
+        /// <summary>Buy + price rose, or Sell + price fell, beyond a small neutral band.</summary>
+        Correct,
+        /// <summary>Buy + price fell, or Sell + price rose — the call was wrong.</summary>
+        Incorrect,
+        /// <summary>Hold + price stayed roughly flat, OR any call where price moved
+        /// only marginally (inside the neutral band) — direction wasn't really tested.</summary>
+        Inconclusive
+    }
+
+    /// <summary>
+    /// One graded checkpoint for one report. A Buy report due for grading at
+    /// 7/30/90 days produces up to 3 of these as each window matures.
+    /// </summary>
+    public class CalibrationCheck
+    {
+        public string             Id               { get; set; } = Guid.NewGuid().ToString();
+        public string             ReportId         { get; set; } = string.Empty;
+        public string             Ticker           { get; set; } = string.Empty;
+        public Recommendation     Recommendation   { get; set; }
+        public ConfidenceLevel    Confidence       { get; set; }
+        public CalibrationHorizon Horizon          { get; set; }
+        public DateTime           ReportGeneratedAt{ get; set; }
+        public DateTime           CheckDueAt       { get; set; }
+        public decimal            PriceAtCall      { get; set; }
+        public decimal            PriceAtCheck     { get; set; }
+        public decimal            ActualChangePercent { get; set; }
+        /// <summary>The report's own predicted range, for the "within range" check.</summary>
+        public decimal            PredictedUpsideMin { get; set; }
+        public decimal            PredictedUpsideMax { get; set; }
+        public DirectionOutcome   DirectionOutcome { get; set; }
+        public bool               WithinPredictedRange { get; set; }
+        /// <summary>True once this checkpoint's window has elapsed and it has been graded.</summary>
+        public bool               IsGraded         { get; set; }
+        public DateTime?          GradedAt         { get; set; }
+    }
+
+    /// <summary>Aggregate hit-rate stats for one horizon, optionally filtered by recommendation.</summary>
+    public class CalibrationStats
+    {
+        public CalibrationHorizon Horizon          { get; set; }
+        public string?            RecommendationFilter { get; set; } // null = all
+        public int                TotalGraded      { get; set; }
+        public int                CorrectCount     { get; set; }
+        public int                IncorrectCount   { get; set; }
+        public int                InconclusiveCount{ get; set; }
+        public int                WithinRangeCount { get; set; }
+        public decimal            AverageActualChangePercent { get; set; }
+
+        /// <summary>
+        /// Directional hit rate, excluding inconclusive calls from the denominator
+        /// (an inconclusive Hold isn't a "miss" — it's a call that wasn't really tested).
+        /// Returns null when there's no decisive sample yet, so the UI can show
+        /// "not enough data" instead of a misleading 0% or 100%.
+        /// </summary>
+        public decimal? HitRatePercent =>
+            (CorrectCount + IncorrectCount) > 0
+                ? Math.Round((decimal)CorrectCount / (CorrectCount + IncorrectCount) * 100m, 1)
+                : null;
+    }
+
+    /// <summary>Full calibration dashboard payload — stats across all three horizons plus recent checks.</summary>
+    public class CalibrationDashboard
+    {
+        public List<CalibrationStats> StatsByHorizon { get; set; } = new();
+        public List<CalibrationStats> StatsByRecommendationAndHorizon { get; set; } = new();
+        public List<CalibrationCheck> RecentChecks   { get; set; } = new();
+        public int                    PendingCheckCount { get; set; } // graded-eligible but not yet due
+        public int                    TotalReportsTracked { get; set; }
+        public DateTime               GeneratedAt    { get; set; }
+    }
 }

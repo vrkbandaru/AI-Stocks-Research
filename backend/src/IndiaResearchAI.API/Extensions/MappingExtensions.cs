@@ -102,5 +102,45 @@ namespace IndiaResearchAI.API.Extensions
             r.ScannedAt,
             Math.Round(r.Duration.TotalSeconds, 1)
         );
+
+        public static CalibrationCheckDto ToDto(this CalibrationCheck c) => new(
+            c.Id,
+            c.ReportId,
+            c.Ticker,
+            c.Recommendation.ToString(),
+            c.Confidence.ToString(),
+            (int)c.Horizon,
+            c.ReportGeneratedAt,
+            c.CheckDueAt,
+            c.PriceAtCall,
+            c.PriceAtCheck,
+            c.ActualChangePercent,
+            c.PredictedUpsideMin,
+            c.PredictedUpsideMax,
+            c.DirectionOutcome.ToString(),
+            c.WithinPredictedRange,
+            c.GradedAt
+        );
+
+        public static CalibrationStatsDto ToDto(this CalibrationStats s) => new(
+            (int)s.Horizon,
+            s.RecommendationFilter,
+            s.TotalGraded,
+            s.CorrectCount,
+            s.IncorrectCount,
+            s.InconclusiveCount,
+            s.WithinRangeCount,
+            s.AverageActualChangePercent,
+            s.HitRatePercent
+        );
+
+        public static CalibrationDashboardDto ToDto(this CalibrationDashboard d) => new(
+            d.StatsByHorizon.Select(s => s.ToDto()).ToList(),
+            d.StatsByRecommendationAndHorizon.Select(s => s.ToDto()).ToList(),
+            d.RecentChecks.Select(c => c.ToDto()).ToList(),
+            d.PendingCheckCount,
+            d.TotalReportsTracked,
+            d.GeneratedAt
+        );
     }
 }
